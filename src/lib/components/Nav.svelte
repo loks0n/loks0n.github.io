@@ -21,8 +21,10 @@
         aria-current={page.url.pathname === link.url ? "page" : undefined}
         class:active={link.url === "/"
           ? page.url.pathname === "/"
-          : page.url.pathname.startsWith(link.url)}>{link.name}</a
+          : page.url.pathname.startsWith(link.url)}
       >
+        {link.name}
+      </a>
     {/each}
   </nav>
 </header>
