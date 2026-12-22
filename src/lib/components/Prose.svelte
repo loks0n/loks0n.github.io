@@ -15,7 +15,8 @@
 
 <style>
   .prose > :global(* + *),
-  .prose > :global(article > * + *) {
+  .prose > :global(article > * + *),
+  .prose :global(blockquote > * + *) {
     margin-top: 1.25rem;
   }
 
