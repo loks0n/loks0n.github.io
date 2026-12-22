@@ -96,11 +96,7 @@
     --amber: #ff9830;
     --red: #f2495c;
     --blue: #3274d9;
-    font-family:
-      system-ui,
-      -apple-system,
-      "Segoe UI",
-      sans-serif;
+    font-family: var(--font-sans);
     background: var(--bg);
     border: 1px solid var(--edge);
     border-radius: 0.5em;
@@ -109,7 +105,6 @@
     color: var(--text);
     display: grid;
     gap: 0.7em;
-    box-shadow: 0 1.5em 3em -1em rgba(0, 0, 0, 0.35);
   }
 
   .bar {

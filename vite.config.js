@@ -16,7 +16,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 // createHighlighter() is async, but the returned codeToHtml() is synchronous,
 // so it can be called from markdoc's synchronous fence transform below.
 const highlighter = await createHighlighter({
-  themes: ["tokyo-night"],
+  themes: ["github-light"],
   langs: ["javascript", "typescript", "svelte", "html", "css", "json", "bash", "shell", "yaml"],
 });
 
@@ -27,9 +27,9 @@ const highlighter = await createHighlighter({
 function highlight(content, language) {
   // Fall back to plain text for unregistered or unknown languages.
   try {
-    return highlighter.codeToHtml(content, { lang: language || "text", theme: "tokyo-night" });
+    return highlighter.codeToHtml(content, { lang: language || "text", theme: "github-light" });
   } catch {
-    return highlighter.codeToHtml(content, { lang: "text", theme: "tokyo-night" });
+    return highlighter.codeToHtml(content, { lang: "text", theme: "github-light" });
   }
 }
 

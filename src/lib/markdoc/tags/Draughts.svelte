@@ -47,7 +47,6 @@
     border-radius: 0.6em;
     overflow: hidden;
     margin: var(--spacing-base) 0;
-    box-shadow: 0 1.5em 3em -1em rgba(0, 0, 0, 0.35);
   }
   .chrome {
     display: flex;

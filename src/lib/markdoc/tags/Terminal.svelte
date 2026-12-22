@@ -55,7 +55,6 @@
     background: var(--bg);
     border-radius: 0.6em;
     overflow: hidden;
-    box-shadow: 0 1.5em 3em -1em rgba(0, 0, 0, 0.35);
     margin: var(--spacing-base) 0;
     color: var(--fg);
   }

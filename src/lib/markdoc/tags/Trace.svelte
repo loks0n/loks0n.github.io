@@ -64,11 +64,7 @@
     --edge: #23262b;
     --text: #d8d9da;
     --muted: #7b7d82;
-    font-family:
-      system-ui,
-      -apple-system,
-      "Segoe UI",
-      sans-serif;
+    font-family: var(--font-sans);
     background: var(--bg);
     border: 1px solid var(--edge);
     border-radius: 0.5em;
@@ -76,7 +72,6 @@
     margin: var(--spacing-base) 0;
     color: var(--text);
     font-size: 0.8rem;
-    box-shadow: 0 1.5em 3em -1em rgba(0, 0, 0, 0.35);
   }
 
   .head {

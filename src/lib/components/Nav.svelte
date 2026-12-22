@@ -1,91 +1,66 @@
 <script>
   import { page } from "$app/state";
+  import { SITE_TITLE } from "#lib/config.ts";
 
   const links = [
-    {
-      name: "Blog",
-      url: "/",
-    },
-    {
-      name: "Projects",
-      url: "/projects",
-    },
-    {
-      name: "About",
-      url: "/about",
-    },
+    { name: "blog", url: "/" },
+    { name: "projects", url: "/projects" },
+    { name: "about", url: "/about" },
   ];
 </script>
 
-<nav>
-  <p class="logo">
-    {#each "loks0n.dev".split("") as letter (letter)}
-      <span class="letter">{letter}</span>
-    {/each}
-  </p>
-  <ul>
+<header>
+  <div>
+    <a class="name" href="/">{SITE_TITLE}</a>
+    <p>Engineering Lead, Cloud at Appwrite</p>
+  </div>
+  <nav class="label">
     {#each links as link (link.url)}
-      <li>
-        <a
-          href={link.url}
-          aria-current={page.url.pathname === link.url ? "page" : undefined}
-          class:active={link.url === "/"
-            ? page.url.pathname === "/"
-            : page.url.pathname.startsWith(link.url)}
-        >
-          {link.name}
-        </a>
-      </li>
+      <a
+        href={link.url}
+        aria-current={page.url.pathname === link.url ? "page" : undefined}
+        class:active={link.url === "/"
+          ? page.url.pathname === "/"
+          : page.url.pathname.startsWith(link.url)}>{link.name}</a
+      >
     {/each}
-  </ul>
-</nav>
+  </nav>
+</header>
 
 <style>
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: last baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .name {
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+    text-decoration: none;
+  }
+
+  p {
+    color: var(--color-text-muted);
+  }
+
   nav {
     display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    font-weight: 500;
-    font-size: 1.1rem;
+    gap: 1.25rem;
   }
 
-  .logo {
-    font-weight: 800;
-    font-size: 1.25rem;
+  nav a:not(.active) {
+    color: inherit;
+    text-decoration-color: transparent;
   }
 
-  .letter {
-    display: inline-block;
-    transition: transform var(--transition-fast);
-  }
-
-  .letter:hover {
-    transform: translateY(-0.15em);
-  }
-
-  a {
-    letter-spacing: 0.05em;
-    text-decoration: none;
-    text-underline-offset: 0.35em;
-    text-decoration-thickness: 1px;
-  }
-
-  a:hover,
-  a.active {
-    text-decoration-line: underline;
-  }
-
-  @media (min-width: 450px) {
-    nav {
-      justify-content: space-between;
-      flex-direction: row;
-    }
-  }
-
-  ul {
-    display: flex;
-    list-style: none;
-    gap: 1em;
+  nav a:hover {
+    color: var(--color-ink);
   }
 </style>
