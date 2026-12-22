@@ -15,10 +15,11 @@
       viewBox="0 0 14 12"
       style="left:{p.x}%; top:{p.y}px; animation-range: cover {p.start}% cover {p.start + 9}%;"
     >
-      <ellipse cx="4" cy="6" rx="2.4" ry="1.9" />
-      <circle cx="8" cy="3.4" r="1.05" />
-      <circle cx="9.2" cy="6" r="1.05" />
-      <circle cx="8" cy="8.6" r="1.05" />
+      <ellipse cx="4" cy="6" rx="2.6" ry="2" />
+      <circle cx="7.6" cy="2" r="0.9" />
+      <circle cx="10" cy="4.6" r="0.9" />
+      <circle cx="10" cy="7.4" r="0.9" />
+      <circle cx="7.6" cy="10" r="0.9" />
     </svg>
   {/each}
 </div>
@@ -27,15 +28,14 @@
   .track {
     position: relative;
     height: 40px;
-    margin: 0.8em 0;
     view-timeline-name: --track;
     view-timeline-axis: block;
   }
   .print {
     position: absolute;
-    width: 10px;
+    width: 13px;
     height: auto;
-    fill: #7c6034;
+    fill: var(--color-ink);
     opacity: 0;
     animation: press linear both;
     animation-timeline: --track;
@@ -47,7 +47,7 @@
       transform: scale(0.3);
     }
     to {
-      opacity: 0.42;
+      opacity: 0.6;
       transform: scale(1);
     }
   }
@@ -55,13 +55,13 @@
   @supports not (animation-timeline: view()) {
     .print {
       animation: none;
-      opacity: 0.42;
+      opacity: 0.6;
     }
   }
   @media (prefers-reduced-motion: reduce) {
     .print {
       animation: none;
-      opacity: 0.42;
+      opacity: 0.6;
     }
   }
 </style>
