@@ -2,6 +2,7 @@
   export { default as Iframe } from "./tags/Iframe.svelte";
   export { default as Terminal } from "./tags/Terminal.svelte";
   export { default as Dashboard } from "./tags/Dashboard.svelte";
+  export { default as NightLight } from "./tags/NightLight.svelte";
   export { default as Mouse } from "./tags/Mouse.svelte";
   export { default as Sandworm } from "./tags/Sandworm.svelte";
   export { default as Reversal } from "./tags/Reversal.svelte";
