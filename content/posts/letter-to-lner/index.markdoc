@@ -2,7 +2,6 @@
 title: Letter to LNER
 excerpt: A complaint to LNER over a surprise penalty fare, their unmoved reply, and my solemn threat to take up cycling henceforth.
 date: 2022-01-07
-thumbnail: ./cycling-past-train.png
 ---
 
 I have been a customer of LNER for a good few years, traveling between York and Newark. It's been pretty patchy service. Several canceled trains, and a bunch of late ones.
@@ -34,7 +33,7 @@ Very well LNER,
 
 You have forced my hand. I will journey via bike henceforth.
 
-![Luke speeding past a delayed LNER train](./cycling-past-train.png)
+{% overtake /%}
 
 ---
 
