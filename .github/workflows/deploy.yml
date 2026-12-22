@@ -53,3 +53,25 @@ jobs:
     steps:
       - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
         id: deployment
+
+  # Merge Dependabot's patch updates once CI passes
+  merge:
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    needs: build
+    permissions:
+      actions: write
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+        id: metadata
+      # A merge made with this token doesn't trigger the push workflow, so start the deploy here
+      - if: steps.metadata.outputs.update-type == 'version-update:semver-patch'
+        run: |
+          gh pr merge "$PR" --squash --delete-branch
+          gh workflow run deploy.yml --ref main
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
