@@ -1,165 +1,81 @@
+<!-- A vast toothed maw rises from behind a dune as you scroll past. A lone bird
+     gives the scale. Wordless, pure CSS. -->
 <script lang="ts">
-  // A vast toothed maw rises from the sand as you scroll past. A lone bird
-  // gives the scale. Pure CSS, scroll-driven.
-  const C = 250;
-  const R_IN = 150;
-  const R_OUT = 232;
-  const teeth = Array.from({ length: 56 }, (_, i) => {
-    const a = (i / 56) * Math.PI * 2;
-    const w = ((Math.PI * 2) / 56) * 0.34;
-    const p = (r: number, ang: number) =>
-      `${(C + Math.cos(ang) * r).toFixed(1)} ${(C + Math.sin(ang) * r).toFixed(1)}`;
-    return `M${p(R_IN, a)} L${p(R_OUT, a - w)} L${p(R_OUT, a + w)} Z`;
-  });
+  // Rows of teeth, each a spike from the gum (outer) towards the throat (inner)
+  const rows = [
+    { outer: 236, inner: 176, count: 64 },
+    { outer: 180, inner: 134, count: 52 },
+    { outer: 138, inner: 104, count: 40 },
+  ].map(({ outer, inner, count }, row) =>
+    Array.from({ length: count }, (_, i) => {
+      const step = (Math.PI * 2) / count;
+      const angle = (i + row / 2) * step;
+      const at = (r: number, a: number) =>
+        `${(Math.cos(a) * r).toFixed(1)} ${(Math.sin(a) * r).toFixed(1)}`;
+      return `M${at(inner, angle)}L${at(outer, angle - step * 0.3)}L${at(outer, angle + step * 0.3)}Z`;
+    }).join(""),
+  );
 </script>
 
-<div class="dunes" aria-hidden="true">
-  <svg class="bird" viewBox="0 0 24 10">
-    <path d="M1 8 Q6 1 12 6 Q18 1 23 8" fill="none" />
-  </svg>
-
-  <div class="maw">
-    <svg viewBox="0 0 500 500">
-      <defs>
-        <radialGradient id="worm-flesh" cx="50%" cy="40%" r="62%">
-          <stop offset="0%" stop-color="#8a6636" />
-          <stop offset="100%" stop-color="#38280f" />
-        </radialGradient>
-        <radialGradient id="worm-throat" cx="50%" cy="46%" r="56%">
-          <stop offset="0%" stop-color="#050301" />
-          <stop offset="44%" stop-color="#0c0702" />
-          <stop offset="78%" stop-color="#120b04" stop-opacity="0.8" />
-          <stop offset="100%" stop-color="#2c1e0d" stop-opacity="0" />
-        </radialGradient>
-      </defs>
-      <circle cx={C} cy={C} r="248" fill="url(#worm-flesh)" />
-      {#each teeth as d (d)}
-        <path class="tooth" {d} />
-      {/each}
-      <circle cx={C} cy={C} r="214" fill="url(#worm-throat)" />
-    </svg>
-    <span class="sand s1"></span>
-    <span class="sand s2"></span>
-    <span class="sand s3"></span>
-  </div>
-
-  <div class="dune"></div>
-  <div class="haze"></div>
-</div>
+<svg class="plate" viewBox="0 0 600 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <path class="bird" d="M188 40 Q193 33 198 38 Q203 33 208 40" />
+  <g transform="translate(300 214)">
+    <g class="maw">
+      <circle class="flesh" r="246" />
+      {#each rows as teeth (teeth)}<path class="teeth" d={teeth} />{/each}
+      <circle class="throat" r="96" />
+    </g>
+  </g>
+  <path class="dune" d="M-10 214 Q150 176 330 200 T610 190 V600 H-10 Z" />
+  <path class="ripple" d="M-10 226 Q160 192 340 213 T610 204 M120 250 Q260 214 420 226 T610 219" />
+</svg>
 
 <style>
-  .dunes {
-    position: relative;
-    height: 240px;
-    margin: var(--spacing-base) 0;
-    overflow: hidden;
-    border-radius: 0.5em;
-    background: linear-gradient(#ddcaa2, #cbad7c 58%, #b7945d);
+  .plate {
     view-timeline-name: --breach;
-    view-timeline-axis: block;
-  }
-  .haze {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(rgba(233, 216, 182, 0.6), transparent 34%);
-    pointer-events: none;
-    z-index: 4;
-  }
-  .dune {
-    position: absolute;
-    inset: auto -5% -46px -5%;
-    height: 120px;
-    border-radius: 50% 50% 0 0;
-    background: linear-gradient(#c6a066, #ac8a52);
-    z-index: 3;
-    box-shadow: 0 -14px 22px -8px rgba(120, 92, 50, 0.5);
-  }
-  .bird {
-    position: absolute;
-    top: 14%;
-    left: 20%;
-    width: 18px;
-    opacity: 0.5;
-    z-index: 2;
-    animation: drift 9s ease-in-out infinite;
-  }
-  .bird path {
-    stroke: #46341f;
-    stroke-width: 1.4;
-    stroke-linecap: round;
   }
 
   .maw {
-    position: absolute;
-    left: 50%;
-    bottom: 0;
-    width: min(410px, 104%);
-    aspect-ratio: 1;
-    transform-origin: 50% 50%;
-    transform: translate(-50%, 6%) scaleY(0.85);
-    filter: drop-shadow(0 4px 26px rgba(30, 18, 4, 0.5));
+    transform: scale(0.8, 0.68);
     animation: surface linear both;
     animation-timeline: --breach;
     animation-range: entry 0% cover 92%;
   }
-  .maw svg {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-  .tooth {
-    fill: #ece0c2;
+
+  .flesh,
+  .dune {
+    fill: var(--color-background);
+    stroke: var(--color-ink);
+    vector-effect: non-scaling-stroke;
   }
 
-  .sand {
-    position: absolute;
-    top: 30%;
-    width: 2px;
-    height: 34px;
-    background: linear-gradient(rgba(226, 208, 170, 0.8), transparent);
-    border-radius: 2px;
-    z-index: 3;
-    animation: fall 2.2s linear infinite;
+  .teeth,
+  .throat {
+    fill: var(--color-ink);
   }
-  .sand.s1 {
-    left: 38%;
-    animation-delay: 0s;
+
+  .bird,
+  .ripple {
+    fill: none;
+    stroke: var(--color-mark);
+    stroke-linecap: round;
   }
-  .sand.s2 {
-    left: 50%;
-    animation-delay: 0.7s;
-  }
-  .sand.s3 {
-    left: 62%;
-    animation-delay: 1.4s;
+
+  .bird {
+    stroke: var(--color-ink);
+    animation: drift 9s ease-in-out infinite;
   }
 
   @keyframes surface {
-    0% {
-      transform: translate(-50%, 30%) scale(0.72) scaleY(0.85);
+    from {
+      transform: translateY(110px) scale(0.6, 0.51);
     }
-    100% {
-      transform: translate(-50%, -6%) scale(1.32) scaleY(0.85);
-    }
-  }
-  @keyframes fall {
-    0% {
-      transform: translateY(-8px) scaleY(0.6);
-      opacity: 0;
-    }
-    25% {
-      opacity: 1;
-    }
-    100% {
-      transform: translateY(64px) scaleY(1.3);
-      opacity: 0;
+    to {
+      transform: translateY(-20px) scale(0.95, 0.81);
     }
   }
+
   @keyframes drift {
-    0%,
-    100% {
-      transform: translate(0, 0);
-    }
     50% {
       transform: translate(28px, -6px);
     }
@@ -168,16 +84,11 @@
   @supports not (animation-timeline: view()) {
     .maw {
       animation: none;
-      transform: translate(-50%, 4%) scaleY(0.85);
     }
   }
+
   @media (prefers-reduced-motion: reduce) {
     .maw {
-      animation: none;
-      transform: translate(-50%, 4%) scaleY(0.85);
-    }
-    .sand,
-    .bird {
       animation: none;
     }
   }

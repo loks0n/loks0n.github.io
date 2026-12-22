@@ -1,108 +1,61 @@
-<!-- Sea and sky settling into the same grey; a boat breathing on the line,
-     the water clipping its hull so it floats low. -->
-<div class="seascape" aria-hidden="true">
-  <div class="sky"></div>
-  <div class="glow"></div>
-  <svg class="boat" viewBox="0 0 60 46">
-    <path class="sail" d="M30 4 L30 34 L11 34 Z" />
-    <path class="sail jib" d="M30 10 L30 34 L44 34 Z" />
-    <line class="mast" x1="30" y1="2" x2="30" y2="36" />
-    <path class="hull" d="M12 35 L48 35 Q44 45 30 45 Q16 45 12 35 Z" />
-  </svg>
-  <div class="sea"></div>
-  <svg class="boat reflect" viewBox="0 0 60 46">
-    <path class="sail" d="M30 4 L30 34 L11 34 Z" />
-    <path class="sail jib" d="M30 10 L30 34 L44 34 Z" />
-    <path class="hull" d="M12 35 L48 35 Q44 45 30 45 Q16 45 12 35 Z" />
-  </svg>
-</div>
+<!-- A small boat breathing on the line between sea and sky. Wordless, pure CSS. -->
+<script lang="ts">
+  // Broken strokes for the swell, longer and further apart as the water comes closer
+  const swell = Array.from({ length: 7 }, (_, i) => ({
+    y: 132 + i * i * 1.6 + i * 4,
+    dash: `${14 + i * 12} ${40 + i * 22} ${6 + i * 8} ${70 + i * 18}`,
+  }));
+</script>
+
+<svg class="plate" viewBox="0 0 600 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <line class="horizon" x1="0" y1="124" x2="600" y2="124" />
+  {#each swell as { y, dash }, i (y)}
+    <line class="swell" x1="-300" y1={y} x2="900" y2={y} stroke-dasharray={dash} style="--i: {i}" />
+  {/each}
+  <g class="boat">
+    <path class="sail" d="M299 92 V119 H284 Z M302 97 V119 H313 Z" />
+    <path class="hull" d="M284 122 H316 Q313 129 300 129 Q287 129 284 122 Z" />
+  </g>
+</svg>
 
 <style>
-  .seascape {
-    position: relative;
-    height: 220px;
-    margin: var(--spacing-base) 0;
-    border-radius: 0.5em;
-    overflow: hidden;
-    isolation: isolate;
+  line {
+    stroke: var(--color-mark);
   }
-  .sky {
-    position: absolute;
-    inset: 0 0 42% 0;
-    background: linear-gradient(#b7bbbe, #cdcac4);
-    z-index: 1;
+
+  .swell {
+    opacity: 0.6;
+    animation: swell calc(14s - var(--i) * 1s) ease-in-out infinite alternate;
   }
-  .glow {
-    position: absolute;
-    left: 50%;
-    top: 58%;
-    width: 300px;
-    height: 130px;
-    transform: translate(-50%, -50%);
-    background: radial-gradient(closest-side, rgba(242, 237, 224, 0.9), transparent);
-    z-index: 2;
-  }
-  .sea {
-    position: absolute;
-    inset: 58% 0 0 0;
-    background: linear-gradient(#c6c7c5, #99a0a4);
-    z-index: 4;
-  }
+
   .boat {
-    position: absolute;
-    left: 50%;
-    top: 58%;
-    width: 44px;
-    height: auto;
-    z-index: 3;
-    transform-origin: 50% 100%;
-    translate: -50% -86%;
+    transform-origin: 300px 126px;
     animation: bob 6.5s ease-in-out infinite;
   }
-  .boat.reflect {
-    z-index: 5;
-    translate: -50% -14%;
-    scale: 1 -1;
-    opacity: 0.14;
-    filter: blur(1.2px);
-    animation-name: bob-reflect;
-  }
+
   .sail {
-    fill: #3a3f43;
+    fill: var(--color-background);
+    stroke: var(--color-ink);
+    stroke-linejoin: round;
   }
-  .sail.jib {
-    fill: #4a4f53;
-  }
+
   .hull {
-    fill: #23272a;
+    fill: var(--color-ink);
   }
-  .mast {
-    stroke: #23272a;
-    stroke-width: 1.5;
+
+  @keyframes swell {
+    to {
+      transform: translateX(calc(20px + var(--i) * 8px));
+    }
   }
 
   @keyframes bob {
     0%,
     100% {
-      transform: translateY(0) rotate(-1.5deg);
+      transform: rotate(-2deg);
     }
     50% {
-      transform: translateY(-3px) rotate(1.5deg);
-    }
-  }
-  @keyframes bob-reflect {
-    0%,
-    100% {
-      transform: translateY(0) rotate(-1.5deg);
-    }
-    50% {
-      transform: translateY(3px) rotate(1.5deg);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .boat {
-      animation: none;
+      transform: translateY(-2px) rotate(2deg);
     }
   }
 </style>

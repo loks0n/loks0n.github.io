@@ -1,239 +1,158 @@
 <script lang="ts">
-  // Pure-CSS fake Grafana dashboard for the api-health HTTPProbe. No props, no JS.
-  const H = 160;
+  // The Grafana dashboard for the api-health HTTPProbe. Pure CSS motion.
+  import Figure from "./Figure.svelte";
+
   const W = 400;
-  const PAD = 16;
-  // one period of latency samples (ms); first == last so the scroll loops seamlessly
-  const ms = [90, 120, 72, 108, 60, 116, 84, 126, 90];
-  const lo = 45;
-  const hi = 140;
-  const step = W / (ms.length - 1);
-  const yOf = (v: number) => +(PAD + (1 - (v - lo) / (hi - lo)) * (H - 2 * PAD)).toFixed(1);
-  const xOf = (i: number) => +(i * step).toFixed(1);
+  const H = 100;
+  const MAX = 160;
+  // One period of latency samples in ms. The first follows the last, so the scroll loops.
+  const ms = [
+    88, 94, 86, 102, 97, 91, 118, 104, 95, 89, 93, 126, 142, 109, 98, 92, 87, 96, 101, 90, 113, 99,
+    94, 85, 91, 107, 131, 103, 95, 90,
+  ];
+  const line = [...ms, ...ms, ms[0]]
+    .map((v, i) => `${i ? "L" : "M"}${((i * W) / ms.length).toFixed(1)} ${H - (v / MAX) * H}`)
+    .join("");
 
-  // two identical periods (0..2W) so translateX(-W) is a seamless loop
-  const pts = [...ms, ...ms.slice(1)];
-  const line = pts.map((v, i) => `${i ? "L" : "M"}${xOf(i)} ${yOf(v)}`).join(" ");
-  const area =
-    `M0 ${H} ` + pts.map((v, i) => `L${xOf(i)} ${yOf(v)}`).join(" ") + ` L${2 * W} ${H} Z`;
-
-  const grid = [0.25, 0.5, 0.75].map((f) => +(f * H).toFixed(1));
-
-  const history = Array.from({ length: 44 }, (_, i) =>
-    i === 15 || i === 16 ? "warn" : i === 31 ? "down" : "up",
+  const stats = [
+    { name: "status", value: "up", unit: "" },
+    { name: "p95 latency", value: "142", unit: "ms" },
+    { name: "uptime 24h", value: "99.98", unit: "%" },
+    { name: "tls expiry", value: "27", unit: "d" },
+  ];
+  const states = ["up", "degraded", "down"];
+  const history = Array.from({ length: 48 }, (_, i) =>
+    i === 16 || i === 17 ? "degraded" : i === 34 ? "down" : "up",
   );
 </script>
 
-<div
-  class="gf"
-  role="img"
-  aria-label="Grafana dashboard for the api-health HTTP probe: status up, p95 latency 142ms, 99.98% uptime, with a live latency time series"
+<Figure
+  title="api-health"
+  meta="last 1h"
+  label="Grafana dashboard for the api-health HTTP probe: status up, p95 latency 142ms, 99.98% uptime, with a live latency time series"
 >
-  <div class="bar">
-    <span class="crumb">Synthetics / HTTP</span>
-    <span class="chip">api-health</span>
-    <span class="spacer"></span>
-    <span class="range">Last 1h</span>
-    <span class="livedot"></span>
+  <div class="stats">
+    {#each stats as stat (stat.name)}
+      <div>{stat.name}<strong>{stat.value}<small>{stat.unit}</small></strong></div>
+    {/each}
   </div>
 
-  <div class="tiles">
-    <div class="tile" style="--i: 0">
-      <span class="label">Status</span>
-      <span class="val up">UP</span>
-    </div>
-    <div class="tile" style="--i: 1">
-      <span class="label">p95 latency</span>
-      <span class="val">142<small>ms</small></span>
-    </div>
-    <div class="tile" style="--i: 2">
-      <span class="label">Uptime 24h</span>
-      <span class="val">99.98<small>%</small></span>
-    </div>
-    <div class="tile" style="--i: 3">
-      <span class="label">TLS expiry</span>
-      <span class="val">27<small>d</small></span>
-    </div>
-  </div>
-
-  <div class="panel">
-    <span class="ptitle">Response time</span>
-    <svg class="chart" viewBox="0 0 {W} {H}" preserveAspectRatio="none" aria-hidden="true">
-      <defs>
-        <linearGradient id="gf-fill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#73bf69" stop-opacity="0.35" />
-          <stop offset="100%" stop-color="#73bf69" stop-opacity="0" />
-        </linearGradient>
-      </defs>
-      {#each grid as gy (gy)}
-        <line class="grid" x1="0" y1={gy} x2={W} y2={gy} />
-      {/each}
-      <g class="scroll">
-        <path class="area" d={area} />
-        <path class="stroke" d={line} />
-      </g>
+  <div class="heading">response time, ms</div>
+  <div class="chart">
+    {#each [150, 100, 50, 0] as tick (tick)}
+      <span class="tick" style="bottom: {(tick / MAX) * 100}%"><i>{tick}</i></span>
+    {/each}
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="none" aria-hidden="true">
+      <path d={line} />
     </svg>
   </div>
 
-  <div class="panel">
-    <span class="ptitle">State history</span>
-    <div class="history">
-      {#each history as state, i (i)}
-        <span class="cell {state}" style="--i: {i}"></span>
-      {/each}
-    </div>
+  <div class="heading">
+    state history
+    <span class="key">
+      {#each states as state (state)}<span><i class={state}></i>{state}</span>{/each}
+    </span>
   </div>
-</div>
+  <div class="history">
+    {#each history as state, i (i)}<i class={state}></i>{/each}
+  </div>
+</Figure>
 
 <style>
-  .gf {
-    --bg: #111217;
-    --panel: #181b1f;
-    --edge: #23262b;
-    --text: #d8d9da;
-    --muted: #7b7d82;
-    --green: #73bf69;
-    --amber: #ff9830;
-    --red: #f2495c;
-    --blue: #3274d9;
-    font-family: var(--font-sans);
-    background: var(--bg);
-    border: 1px solid var(--edge);
-    border-radius: 0.5em;
-    padding: 0.7em;
-    margin: var(--spacing-base) 0;
-    color: var(--text);
-    display: grid;
-    gap: 0.7em;
-  }
-
-  .bar {
-    display: flex;
-    align-items: center;
-    gap: 0.6em;
-    font-size: 0.8rem;
-  }
-  .crumb {
-    color: var(--muted);
-  }
-  .chip {
-    background: rgba(50, 116, 217, 0.18);
-    color: #6b9bff;
-    padding: 0.1em 0.6em;
-    border-radius: 0.25em;
-    font-family: var(--font-mono);
-    font-size: 0.85em;
-  }
-  .spacer {
-    flex: 1;
-  }
-  .range {
-    color: var(--muted);
-    font-size: 0.85em;
-  }
-  .livedot {
-    width: 0.55em;
-    height: 0.55em;
-    border-radius: 50%;
-    background: var(--green);
-    animation: pulse 1.6s ease-in-out infinite;
-  }
-
-  .tiles {
+  .stats {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 0.6em;
-  }
-  .tile {
-    background: var(--panel);
-    border: 1px solid var(--edge);
-    border-radius: 0.35em;
-    padding: 0.55em 0.7em;
-    display: grid;
-    gap: 0.15em;
-    opacity: 0;
-    transform: translateY(6px);
-    animation: rise 0.45s ease forwards;
-    animation-delay: calc(var(--i) * 0.1s);
-  }
-  .label {
-    color: var(--muted);
-    font-size: 0.65rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-  }
-  .val {
-    font-size: 1.35rem;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    line-height: 1;
-  }
-  .val small {
-    font-size: 0.55em;
-    font-weight: 500;
-    color: var(--muted);
-    margin-left: 0.15em;
-  }
-  .val.up {
-    color: var(--green);
+    gap: 1rem;
   }
 
-  .panel {
-    background: var(--panel);
-    border: 1px solid var(--edge);
-    border-radius: 0.35em;
-    padding: 0.55em 0.7em 0.65em;
-  }
-  .ptitle {
+  strong {
     display: block;
-    color: var(--muted);
-    font-size: 0.7rem;
-    margin-bottom: 0.4em;
+    font-family: var(--font-sans);
+    font-size: 1.375rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+
+  small {
+    margin-left: 0.1em;
+    color: var(--color-text-muted);
+    font-size: 0.8125rem;
+    letter-spacing: 0;
+  }
+
+  .heading {
+    display: flex;
+    justify-content: space-between;
+    margin: 1.5rem 0 0.5rem;
   }
 
   .chart {
-    display: block;
+    position: relative;
+    height: 7rem;
+    padding-left: 2rem;
+  }
+
+  .tick {
+    position: absolute;
+    left: 2rem;
+    right: 0;
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .tick i {
+    position: absolute;
+    right: calc(100% + 0.5rem);
+    translate: 0 -50%;
+  }
+
+  svg {
+    position: relative;
     width: 100%;
-    height: 110px;
+    height: 100%;
     overflow: hidden;
   }
-  .grid {
-    stroke: rgba(255, 255, 255, 0.06);
-    stroke-width: 1;
-  }
-  .scroll {
-    animation: scroll 9s linear infinite;
-  }
-  .area {
-    fill: url(#gf-fill);
-  }
-  .stroke {
+
+  path {
     fill: none;
-    stroke: var(--green);
-    stroke-width: 2;
+    stroke: var(--color-ink);
+    stroke-width: 1.25;
     stroke-linejoin: round;
-    stroke-linecap: round;
     vector-effect: non-scaling-stroke;
+    animation: scroll 40s linear infinite;
   }
 
   .history {
     display: flex;
     gap: 2px;
-    height: 1.6em;
+    height: 1.25rem;
   }
-  .cell {
+
+  .history i {
     flex: 1;
-    border-radius: 1px;
-    background: var(--green);
-    opacity: 0;
-    animation: fade 0.3s ease forwards;
-    animation-delay: calc(0.4s + var(--i) * 0.03s);
   }
-  .cell.warn {
-    background: var(--amber);
+
+  .key {
+    display: flex;
+    gap: 1rem;
   }
-  .cell.down {
-    background: var(--red);
+
+  .key i {
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-right: 0.5em;
+  }
+
+  .up {
+    background: var(--color-rule);
+  }
+
+  .degraded {
+    background: var(--color-mark);
+  }
+
+  .down {
+    background: var(--color-ink);
   }
 
   @keyframes scroll {
@@ -241,38 +160,10 @@
       transform: translateX(-400px);
     }
   }
-  @keyframes pulse {
-    0%,
-    100% {
-      opacity: 1;
-    }
-    50% {
-      opacity: 0.25;
-    }
-  }
-  @keyframes rise {
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-  @keyframes fade {
-    to {
-      opacity: 1;
-    }
-  }
 
-  @media (prefers-reduced-motion: reduce) {
-    .scroll,
-    .livedot,
-    .tile,
-    .cell {
-      animation: none;
-    }
-    .tile,
-    .cell {
-      opacity: 1;
-      transform: none;
+  @media (max-width: 640px) {
+    .stats {
+      grid-template-columns: repeat(2, 1fr);
     }
   }
 </style>
