@@ -7,8 +7,8 @@
     top: 0;
     left: 0;
     width: 100%;
-    height: 3px;
-    background: var(--color-primary);
+    height: 2px;
+    background: var(--color-ink);
     z-index: 1000;
     transform: scaleX(0);
     transform-origin: 0 50%;

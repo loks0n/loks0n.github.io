@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Prose from "#lib/components/Prose.svelte";
   import { SITE_TITLE } from "#lib/config.ts";
 
   let { data } = $props();
@@ -9,20 +10,12 @@
   <meta name="description" content={data.entry.description} />
 </svelte:head>
 
-<article>
-  <header>
-    <h1>{data.entry.name}</h1>
+<Prose title={data.entry.name} body={data.component}>
+  {#snippet label()}
     {#if data.entry.github}
-      <a href={data.entry.github}>See on GitHub</a>
+      <a href={data.entry.github}>github</a>
+    {:else}
+      {data.entry.employer?.toLowerCase()}
     {/if}
-  </header>
-  <data.component />
-</article>
-
-<style>
-  header {
-    display: flex;
-    flex-direction: column;
-    gap: 1em;
-  }
-</style>
+  {/snippet}
+</Prose>
