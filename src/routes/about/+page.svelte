@@ -26,7 +26,7 @@
   <enhanced:img src={me} alt="Luke B. Silver" sizes="136px" />
   <p class="lede">
     I lead the Cloud team at <a href="https://appwrite.io">Appwrite</a>. We run Appwrite Cloud,
-    about twenty production Kubernetes clusters in six regions serving over 100 million requests a
+    about twenty production Kubernetes clusters in six regions serving about 160 million requests a
     day, and we build a large part of the product on top of it.
   </p>
 </div>
