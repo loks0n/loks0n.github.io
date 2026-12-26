@@ -17,14 +17,18 @@ github: https://github.com/loks0n/rapid-draughts
     + [2.2.2. Current player](#222-current-player)
     + [2.2.3. Current status](#223-current-status)
     + [2.2.4. Game history](#224-game-history)
-    + [2.2.3. Making a move](#223-making-a-move)
+    + [2.2.5. Making a move](#225-making-a-move)
+  * [2.3. Other variants](#23-other-variants)
+  * [2.4. FEN and PDN](#24-fen-and-pdn)
 - [3. AI](#3-ai)
   * [3.1. Random Strategy](#31-random-strategy)
   * [3.2. AlphaBeta Strategy](#32-alphabeta-strategy)
 
 ## 1. Introduction
 
-**rapid-draughts** uses bitboards, a board representation that holds the draughts board in three 32 or 64-bit unsigned integers. One for the light pieces, dark pieces, and the king pieces. Bitboards enable fast move generation and have minimal memory usage, contributing to the library's exceptional performance.
+**rapid-draughts** uses bitboards, a board representation that holds the draughts board in three 32 or 64-bit integers. One for the light pieces, dark pieces, and the king pieces. Bitboards enable fast move generation and have minimal memory usage, contributing to the library's exceptional performance.
+
+It plays four variants with the same API: English, Italian, International and Russian draughts. It was the fastest of the 17 JavaScript and TypeScript engines in [its benchmarks](https://github.com/loks0n/rapid-draughts/blob/main/benchmarks/RESULTS.md).
 
 In the following sections, we will explore its usage in detail, covering installation, usage, AI strategies, game history, and more.
 
@@ -82,7 +86,9 @@ type Board = {
 }[]
 ```
 
-Only valid, dark squares will have a `position` property, and only squares with a pieces will have a `piece` property.
+Only valid, dark squares will have a `position`, and only squares with a piece will have a `piece`. Positions count from 0, so position `n` is square `n + 1` in standard notation.
+
+The squares are frozen, because boards share them. Copy a square if you need to change it.
 
 For convenience you can output an ASCII representation of the board with the `asciiBoard` method:
 
@@ -101,13 +107,14 @@ console.log(`Current player: ${player}`);
 
 #### 2.2.3. Current status
 
-To get the current game status, access the `status` property of the `draughts` object. The status will be one of the following values: `DraughtsStatus.PLAYING`, `DraughtsStatus.DRAW`, `DraughtsStatus.LIGHT_WINS`, or `DraughtsStatus.DARK_WINS`.
+To get the current game status, access the `status` property of the `draughts` object. The status will be one of the following values: `DraughtsStatus.PLAYING`, `DraughtsStatus.DRAW`, `DraughtsStatus.LIGHT_WON`, or `DraughtsStatus.DARK_WON`.
 
 ```typescript
 const { status } = draughts;
 console.log(`Current status: ${status}`);
 ```
 
+A game is drawn when a position occurs for the third time, or when it reaches a move limit of the variant. In English draughts, that is 40 moves by each player without a capture or a man moving.
 
 #### 2.2.4. Game history
 The `draughts` object maintains a history of moves played during the game, as well as all the resulting board positions. To access the game history, use the `history` property.
@@ -116,7 +123,7 @@ The `draughts` object maintains a history of moves played during the game, as we
 const { moves, boards } = draughts.history;
 ```
 
-#### 2.2.3. Making a move
+#### 2.2.5. Making a move
 
 To make a move, first, get the list of legal moves available for the current position. You can access this list using the `moves` property of the `draughts` object. 
 
@@ -127,21 +134,58 @@ const { moves } = draughts;
 Each move is an object with the following type: 
 
 ```typescript
-type EnglishDraughtsMove = {
+type DraughtsMove1D = {
     origin: number
     destination: number
     captures: number[]
+    intermediates: number[]
 }
 ```
 
-`origin` refers to the square the piece is moving from, `destination` refers to the square the piece is moving to, and `captures` refers to the positions of the pieces that are being captured. To make a move, call the `move()` method of the `draughts` object, passing in one of the legal moves.
+`origin` refers to the square the piece is moving from, `destination` refers to the square the piece is moving to, and `captures` refers to the positions of the pieces that are being captured. `intermediates` lists the squares a multiple capture lands on along the way, so you can draw it step by step. You can leave it out when you play a move.
+
+To make a move, call the `move()` method of the `draughts` object, passing in one of the legal moves.
 
 ```typescript
 const selectedMove = draughts.moves[0];
 draughts.move(selectedMove);
 ```
 
-After making a move, the draughts object will update the board, the current player, and the game status. It will also add the move to the game history. Keep in mind that the `move()` method does not validate if the move is legal. An error will be thrown if an illegal move is passed in.
+After making a move, the draughts object will update the board, the current player, and the game status. It will also add the move to the game history. The `move()` method throws an error if the move is illegal. To check a move first, use `isValidMove()`.
+
+### 2.3. Other variants
+
+Each variant has its own import, and only the names differ:
+
+- **English draughts**, or American checkers, from `rapid-draughts/english`.
+- **Italian draughts**, from `rapid-draughts/italian`. Men can't capture kings, and the highest ranked capture is mandatory.
+- **International draughts**, from `rapid-draughts/international`. It has a 10x10 board and flying kings, and the longest capture is mandatory.
+- **Russian draughts**, or shashki, from `rapid-draughts/russian`. It has an 8x8 board and flying kings, and any complete capture may be chosen.
+
+```typescript
+import {
+    InternationalDraughts
+} from 'rapid-draughts/international';
+
+const draughts = InternationalDraughts.setup();
+```
+
+Dark moves first in English draughts, and light moves first in the others.
+
+### 2.4. FEN and PDN
+
+Every variant can start from a position in [FEN](https://pdn.fmjd.org/fen.html), or replay a game in [PDN](https://pdn.fmjd.org/). Both throw an error if the input is invalid.
+
+```typescript
+const position = Draughts.setupFromFEN('B:W18,24,27,28,K10,K15:B12,16,20,K22,K25,K29');
+const game = Draughts.setupFromPDN('1. 11-15 23-19 2. 8-11 22-17');
+```
+
+To write the current position as FEN, use the `fen` property.
+
+```typescript
+console.log(game.fen);
+```
 
 ## 3. AI
 The library provides a set of AI strategies that can be used to play against or to simulate games. In this section, we'll cover two strategies: Random and AlphaBeta.
@@ -177,6 +221,8 @@ import {
 
 const alphaBetaComputer = ComputerFactory.alphaBeta({ maxDepth: 7 });
 ```
+
+The default depth is 4. A deeper search plays better, but takes longer. You can also pass your own `evaluationFunction` to score positions, or set `quiescence` to `false` to stop the search from looking past its depth at captures.
 
 To get a move from the alpha-beta computer player, pass the draughts object as an argument. Make the move as usual with the `draughts.move()` function.
 
